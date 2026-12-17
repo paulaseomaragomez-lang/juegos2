@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La aventura de los hechizos</title>
+<meta name="claude:search" content="Aventura mágica en 3D para practicar las tablas de multiplicar del 1 al 12. Un aprendiz de mago lanza hechizos eligiendo la respuesta correcta, vence criaturas y avanza por cuatro etapas animadas: bosque encantado, cueva de cristales, torre de las runas y castillo de las nubes. Con retroalimentación explicada, música, efectos de sonido y voz opcional.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f1ff,#130f24);--ink:light-dark(#1f1838,#f3efff);--panel:light-dark(#ffffff,#211a3d);--line:light-dark(#ddd2f5,#3a3060);--night:#24195a;--gold:#ffcf4a;--pink:#ff6fc8;--teal:#2bd6c8;--green:#2fae5a;--violet:#7b4dff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo 2",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+h1,h2,h3{line-height:1.05;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--night);color:#fff;padding:22px 0 18px;border-bottom:6px solid var(--gold)}
+header h1{font-size:clamp(32px,6vw,50px);font-weight:800;color:var(--gold)}
+header p{margin:6px 0 0;font-size:17px;max-width:62ch;color:#e4dcff}
+</style>
+<header><div class="wrap">
+  <h1>La aventura de los hechizos</h1>
+  <p>Lumi, el aprendiz de mago, necesita tu ayuda. Cada multiplicación correcta es un hechizo que vence a las criaturas del camino. ¡Recorre las cuatro etapas!</p>
+</div></header>
+
+<style>
+#menu{padding:24px 0 40px}
+#menu h2{font-size:28px;margin:6px 0 12px}
+.stagesel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}
+.st{border:3px solid var(--night);border-radius:16px;padding:16px;text-align:left;background:var(--c);color:#1a1236;box-shadow:0 5px 0 var(--night);min-height:150px;display:flex;flex-direction:column;gap:4px}
+.st:hover{transform:translateY(-2px)}
+.st:active{transform:translateY(3px);box-shadow:0 2px 0 var(--night)}
+.st b{font-size:15px;opacity:.75}
+.st strong{font-size:23px;line-height:1.1}
+.st span{font-size:15px;line-height:1.35}
+.st em{font-style:normal;font-size:14px;margin-top:auto}
+.box{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px;margin-top:22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{min-width:48px;height:48px;border-radius:12px;border:2px solid var(--night);background:var(--panel);font-weight:800;font-size:20px}
+.chip[aria-pressed=true]{background:var(--gold);color:#1a1236}
+.small{font-size:15px;opacity:.85}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{min-height:44px;padding:6px 16px;border-radius:12px;border:2px solid var(--night);background:var(--panel);font-weight:700}
+.btn[aria-pressed=true]{background:var(--gold);color:#1a1236}
+.btn.main{background:var(--violet);color:#fff;font-size:22px;padding:10px 26px;box-shadow:0 5px 0 var(--night)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-top:10px;padding:0;list-style:none}
+.steps li{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px}
+.steps li b{display:block;font-size:20px;color:var(--violet)}
+</style>
+<main id="menu" class="wrap">
+  <div class="row" style="justify-content:space-between">
+    <h2>¿Por dónde empiezas?</h2>
+    <button class="btn main" id="go">Comenzar la aventura</button>
+  </div>
+  <div class="stagesel" id="stagesel"></div>
+
+  <div class="box">
+    <h3 style="font-size:22px">¿Qué tablas quieres practicar?</h3>
+    <div class="chips" id="chips"></div>
+    <div class="row">
+      <button class="btn" id="todas">Todas</button>
+      <button class="btn" id="ninguna">Ninguna</button>
+      <span class="small" id="tabmsg"></span>
+    </div>
+  </div>
+
+  <div class="box">
+    <h3 style="font-size:22px">Sonido</h3>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="bmus"></button>
+      <button class="btn" id="bsfx"></button>
+      <button class="btn" id="bvoz"></button>
+    </div>
+    <p class="small" style="margin:8px 0 0">La voz lee en voz alta la pregunta y la explicación de cada hechizo.</p>
+  </div>
+
+  <div class="box">
+    <h3 style="font-size:22px">Cómo se juega</h3>
+    <ol class="steps">
+      <li><b>1. Lee</b>La pregunta mágica aparece arriba.</li>
+      <li><b>2. Elige</b>Toca una de las tres runas brillantes o usa los botones de respuesta.</li>
+      <li><b>3. Lanza</b>Si es correcta, el hechizo le quita energía a la criatura.</li>
+      <li><b>4. Avanza</b>Cuando la criatura se va, Lumi camina a la siguiente etapa.</li>
+    </ol>
+  </div>
+</main>
+
+<style>
+#game{padding:16px 0 32px}
+.hud{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sname{font-size:15px;font-weight:700;color:var(--violet)}
+.q{font-size:clamp(26px,5vw,40px);font-weight:800;line-height:1.1}
+.mon{min-width:220px;flex:0 1 300px}
+.mon div{font-weight:700;font-size:16px}
+.hp{height:16px;border-radius:9px;background:var(--line);overflow:hidden;border:2px solid var(--night)}
+.hp i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--gold));transition:width .4s}
+.stage{border:4px solid var(--night);border-radius:18px;overflow:hidden;background:#1d2b5a;box-shadow:0 6px 0 var(--night);position:relative}
+#cv{display:block;width:100%;aspect-ratio:800/440;touch-action:manipulation}
+#nogl{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;background:#1d2b5a;color:#fff;font-weight:700}
+#banner{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%) scale(.9);opacity:0;transition:opacity .5s,transform .5s;background:rgba(20,12,50,.82);color:#fff;border:3px solid var(--gold);border-radius:18px;padding:12px 26px;text-align:center;pointer-events:none;max-width:90%}
+#banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#banner b{display:block;color:var(--gold);font-size:16px}
+#banner span{font-size:clamp(22px,4.5vw,34px);font-weight:800;line-height:1.1}
+.answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.ans{min-height:64px;border-radius:16px;border:3px solid var(--night);font-size:clamp(22px,4.5vw,30px);font-weight:800;box-shadow:0 4px 0 var(--night);color:#1a1236}
+.ans:nth-child(1){background:#ffd23f}.ans:nth-child(2){background:#7cf5ff}.ans:nth-child(3){background:#ff9fe6}
+.ans:disabled{background:#c9c3d6;color:#6b6480;cursor:default;box-shadow:0 2px 0 var(--night)}
+.ans small{font-size:14px;font-weight:700;opacity:.7;margin-right:6px}
+#fb{margin:12px 0 6px;border-radius:16px;border:3px solid var(--line);background:var(--panel);padding:12px 16px;min-height:84px}
+#fb.ok{border-color:var(--green);background:light-dark(#e8f8ee,#173226)}
+#fb.no{border-color:var(--gold);background:light-dark(#fff6dd,#3a3016)}
+#fb h3{font-size:24px}
+#fb.ok h3{color:var(--green)}
+#fb.no h3{color:light-dark(#9a6b00,#ffd76a)}
+#fb p{margin:4px 0 0;font-size:19px}
+.dots{display:inline-grid;gap:4px;margin-top:8px;padding:8px;border-radius:10px;background:light-dark(#fff,#130f24)}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--violet);display:block}
+#hint{background:var(--panel);border:2px dashed var(--gold);border-radius:14px;padding:10px 14px;margin-top:12px}
+#hint ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:2px 14px;margin:6px 0 0;padding:0;list-style:none;font-size:18px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+</style>
+<section id="game" class="wrap" hidden>
+  <div class="hud">
+    <div>
+      <div class="sname" id="sname"></div>
+      <div class="q" id="q"></div>
+    </div>
+    <div class="mon">
+      <div id="mname"></div>
+      <div class="hp" aria-hidden="true"><i id="hpbar"></i></div>
+      <div class="small" id="hptext"></div>
+    </div>
+  </div>
+  <div class="stage">
+    <canvas id="cv" aria-label="Escena 3D: Lumi el mago frente a una criatura, con tres runas de respuesta"></canvas>
+    <div id="nogl" hidden>No se pudo cargar el mundo 3D. Revisa que el computador tenga internet y vuelve a abrir el archivo. Puedes seguir jugando con los botones de respuesta.</div>
+    <div id="banner" aria-hidden="true"><b id="bsmall"></b><span id="bbig"></span></div>
+  </div>
+  <div class="answers" id="answers"></div>
+  <div id="fb" role="status" aria-live="polite"></div>
+  <div class="tools">
+    <button class="btn" id="pista">Libro de hechizos (pista)</button>
+    <button class="btn" id="gmus"></button>
+    <button class="btn" id="gsfx"></button>
+    <button class="btn" id="gvoz"></button>
+    <button class="btn" id="salir">Volver al inicio</button>
+  </div>
+  <div id="hint" hidden></div>
+  <p class="small">Teclado: teclas 1, 2 y 3 para elegir una runa.</p>
+</section>
+
+<style>
+#end{padding:30px 0 50px;text-align:center}
+#end .card{background:var(--panel);border:4px solid var(--night);border-radius:22px;padding:28px 18px;box-shadow:0 6px 0 var(--night);max-width:600px;margin:0 auto}
+#end h2{font-size:clamp(32px,6vw,46px);color:var(--violet)}
+.stars{font-size:56px;letter-spacing:8px;color:var(--gold);margin:10px 0}
+.stars .off{color:var(--line)}
+#end p{font-size:20px;margin:6px 0}
+#end .row{justify-content:center;margin-top:16px}
+#erev{text-align:left;margin:14px auto 0;max-width:460px;font-size:17px}
+</style>
+<section id="end" class="wrap" hidden>
+  <div class="card">
+    <h2 id="etitle">¡Aventura completada!</h2>
+    <div class="stars" id="estars"></div>
+    <p id="etext"></p>
+    <div id="erevw"></div>
+    <div class="row">
+      <button class="btn main" id="otra">Jugar otra vez</button>
+      <button class="btn" id="inicio">Volver al inicio</button>
+    </div>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const STAGES=[
+  {name:'Bosque encantado',mode:'prod',mon:'Duende de niebla',kind:'slime',hp:4,c:'#9be38f',sky:'#1d2b5a',ground:'#2f5d3a',path:'#6b8f4e',d:'Multiplica para hacer el hechizo correcto.',e:'Tablas del frente'},
+  {name:'Cueva de cristales',mode:'tesoro',mon:'Gólem de cristal',kind:'golem',hp:4,c:'#8fe6ff',sky:'#0f2236',ground:'#3a3f4f',path:'#5b6177',d:'Te damos un número. Busca la multiplicación que lo forma.',e:'Búsqueda del tesoro'},
+  {name:'Torre de las runas',mode:'patron',mon:'Búho de las sombras',kind:'owl',hp:4,c:'#d1b3ff',sky:'#2a1846',ground:'#4b3b5e',path:'#6e5a86',d:'Encuentra el número que es múltiplo de la tabla pedida.',e:'Detección de patrones'},
+  {name:'Castillo de las nubes',mode:'mix',mon:'Dragón dormilón',kind:'dragon',hp:6,c:'#ffc6e8',sky:'#4b5fa8',ground:'#dcd8f5',path:'#f4e7b8',d:'El gran desafío: mezcla todo lo que aprendiste.',e:'Desafío final'}
+];
+const SX=30;
+let tables=[1,2,3,4,5,6,7,8,9,10,11,12],music=true,sfx=true,voice=false;
+let stage=0,startStage=0,q=null,hp=0,busy=false,locked=false,wrong=false,first=0,asked=0,score=0,review=[],playing=false;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ================= MENÚ ================= */
+function soundLabels(){
+  for(const[id,v,l]of[['bmus',music,'Música'],['gmus',music,'Música'],['bsfx',sfx,'Efectos'],['gsfx',sfx,'Efectos'],['bvoz',voice,'Voz'],['gvoz',voice,'Voz']]){$(id).textContent=`${l}: ${v?'sí':'no'}`;$(id).setAttribute('aria-pressed',v)}
+}
+function renderMenu(){
+  $('stagesel').innerHTML=STAGES.map((s,i)=>`<button class="st" style="--c:${s.c}" data-s="${i}" aria-pressed="${i===startStage}"><b>Etapa ${i+1} · ${s.e}</b><strong>${s.name}</strong><span>${s.d}</span><em>${i===startStage?'Empiezas aquí':'Toca para empezar aquí'}</em></button>`).join('');
+  [...document.querySelectorAll('.st')].forEach(b=>{if(b.dataset.s==startStage)b.style.outline='4px solid var(--violet)'});
+  $('chips').innerHTML=Array.from({length:12},(_,i)=>i+1).map(v=>`<button class="chip" data-t="${v}" aria-pressed="${tables.includes(v)}" aria-label="Tabla del ${v}">${v}</button>`).join('');
+  $('tabmsg').textContent=tables.length?`${tables.length} tabla${tables.length>1?'s':''} elegida${tables.length>1?'s':''}`:'Elige al menos una tabla para jugar.';
+  soundLabels();
+}
+$('stagesel').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;startStage=+b.dataset.s;renderMenu()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const v=+b.dataset.t;tables=tables.includes(v)?tables.filter(x=>x!==v):[...tables,v].sort((a,b)=>a-b);renderMenu()});
+$('todas').onclick=()=>{tables=[1,2,3,4,5,6,7,8,9,10,11,12];renderMenu()};
+$('ninguna').onclick=()=>{tables=[];renderMenu()};
+$('go').onclick=()=>{if(!tables.length){$('tabmsg').textContent='Primero elige al menos una tabla.';return}startGame()};
+const tMus=()=>{music=!music;soundLabels();initAudio();music&&playing?musicStart():musicStop()};
+const tSfx=()=>{sfx=!sfx;soundLabels();if(sfx){initAudio();S.chime()}};
+const tVoz=()=>{voice=!voice;soundLabels();if(!voice)try{speechSynthesis.cancel()}catch(e){}else speak('Voz activada')};
+$('bmus').onclick=$('gmus').onclick=tMus;$('bsfx').onclick=$('gsfx').onclick=tSfx;$('bvoz').onclick=$('gvoz').onclick=tVoz;
+function show(id){for(const s of['menu','game','end'])$(s).hidden=s!==id;scrollTo({top:0});if(id==='game')resize()}
+
+/* ================= AUDIO ================= */
+let ac=null,master=null,musTimer=null,musStep=0;
+function initAudio(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.8;master.connect(ac.destination)}if(ac.state==='suspended')ac.resume()}catch(e){}}
+function tone(f,d,type='sine',vol=.07,when=0,slide=0){
+  if(!ac)return;const t0=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t0);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t0+d);
+  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d);
+  o.connect(g).connect(master);o.start(t0);o.stop(t0+d+.05);
+}
+const S={
+  cast:()=>{if(!sfx)return;tone(400,.5,'sine',.06,0,1600);tone(800,.4,'triangle',.03,.05,2400)},
+  hit:()=>{if(!sfx)return;[784,988,1175,1568].forEach((f,i)=>tone(f,.35,'sine',.07,i*.06))},
+  fizzle:()=>{if(!sfx)return;tone(500,.5,'triangle',.07,0,140);tone(330,.4,'sine',.04,.1,110)},
+  defeat:()=>{if(!sfx)return;[523,659,784,1047,1319].forEach((f,i)=>tone(f,.4,'triangle',.06,i*.09))},
+  stage:()=>{if(!sfx)return;[392,523,659,784,659,784,1047].forEach((f,i)=>tone(f,.35,'square',.035,i*.13))},
+  chime:()=>sfx&&tone(1319,.5,'sine',.05),
+  step:()=>sfx&&tone(rnd(900,1400),.15,'sine',.015)
+};
+// melodía mágica original (modo lidio, suave)
+const MEL=[0,4,7,11,12,11,7,4, 2,6,9,13,14,13,9,6, 0,4,7,12,16,14,12,11, 9,7,6,4,2,-1,0,-1];
+const BAS=[0,0,2,2,4,4,7,7];
+function musicStart(){
+  if(!music||!ac||musTimer)return;musStep=0;
+  musTimer=setInterval(()=>{
+    const m=MEL[musStep%MEL.length];if(m>=0){tone(392*Math.pow(2,m/12),.5,'sine',.028);tone(784*Math.pow(2,m/12),.25,'triangle',.008)}
+    if(musStep%4===0)tone(98*Math.pow(2,BAS[(musStep/4|0)%BAS.length]/12),1.1,'triangle',.05);
+    musStep++;
+  },230);
+}
+function musicStop(){clearInterval(musTimer);musTimer=null}
+function speak(txt){
+  if(!voice)return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt.replace(/×/g,' por '));u.lang='es-ES';u.rate=.95;const v=speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}
+}
+
+/* ================= PREGUNTAS ================= */
+function makeQ(mode){
+  if(mode==='mix')mode=pick(['prod','tesoro','patron']);
+  const a=pick(tables),b=rnd(1,12);
+  if(mode==='prod'){
+    const ans=a*b,set=new Set([ans]);
+    for(const x of shuf([a*(b+1),a*(b-1),(a+1)*b,(a-1)*b,ans+1,ans-1,ans+2,ans+10]))if(set.size<3&&x>0)set.add(x);
+    return{mode,text:`${a} × ${b} = ?`,say:`¿Cuánto es ${a} por ${b}?`,tab:a,a,b,
+      opts:shuf([...set]).map(v=>({label:String(v),ok:v===ans,v})),good:`${a} × ${b} = ${ans}`,why:`Son ${a} grupo${a>1?'s':''} de ${b}. En total, ${ans}.`,
+      bad:o=>{const v=o.v;let s;
+        if(v%a===0&&v/a<=12)s=`${v} es ${a} × ${v/a}, pero buscamos ${a} × ${b}.`;
+        else if(v%b===0&&v/b<=12)s=`${v} es ${v/b} × ${b}, pero buscamos ${a} × ${b}.`;
+        else s=`${v} no está en la tabla del ${a}.`;
+        return[s,b>1?`Pista: ${a} × ${b-1} = ${a*(b-1)}. Súmale ${a} más.`:'Pista: cualquier número por 1 da el mismo número.']}};
+  }
+  if(mode==='tesoro'){
+    const pr=a*b,used=new Set([pr]),opts=[{label:`${a}×${b}`,ok:true,x:a,y:b}];
+    for(const[x,y]of shuf([[a,b+1],[a,b-1],[a+1,b],[a-1,b],[a+1,b-1],[a-1,b+1],[a+2,b],[a,b+2]])){
+      if(opts.length>=3)break;if(x<1||y<1||x>12||y>12||used.has(x*y))continue;used.add(x*y);opts.push({label:`${x}×${y}`,ok:false,x,y})}
+    while(opts.length<3){const x=rnd(1,12),y=rnd(1,12);if(!used.has(x*y)){used.add(x*y);opts.push({label:`${x}×${y}`,ok:false,x,y})}}
+    return{mode,text:`¿Qué multiplicación da ${pr}?`,say:`¿Qué multiplicación da ${pr}?`,tab:a,a,b,opts:shuf(opts),
+      good:`${a} × ${b} = ${pr}`,why:`${a} grupo${a>1?'s':''} de ${b} forman ${pr}.`,
+      bad:o=>[`${o.x} × ${o.y} = ${o.x*o.y}, no ${pr}.`,o.x*o.y<pr?`Te faltan ${pr-o.x*o.y}. Busca una multiplicación un poco mayor.`:`Te pasaste por ${o.x*o.y-pr}. Busca una multiplicación un poco menor.`]};
+  }
+  const pool=tables.filter(x=>x>1),tt=a>1?a:(pool.length?pick(pool):2),k=rnd(2,12),ans=tt*k,set=new Set([ans]);
+  let g=0;while(set.size<3&&g++<300){const x=ans+rnd(-9,9);if(x>0&&x%tt!==0)set.add(x)}
+  return{mode:'patron',text:`¿Cuál es múltiplo de ${tt}?`,say:`¿Cuál número es múltiplo de ${tt}?`,tab:tt,a:tt,b:k,
+    opts:shuf([...set]).map(v=>({label:String(v),ok:v===ans,v})),good:`${ans} = ${tt} × ${k}`,why:`${ans} está en la tabla del ${tt}, por eso es múltiplo de ${tt}.`,
+    bad:o=>{const v=o.v,lo=Math.floor(v/tt)*tt;return[`${v} no es múltiplo de ${tt}: al repartir ${v} en grupos de ${tt} sobran ${v%tt}.`,`Los múltiplos de ${tt} más cercanos son ${lo||tt} y ${lo+tt}.`]}};
+}
+const dotsHTML=(a,b)=>a*b>72?'':`<div class="dots" style="grid-template-columns:repeat(${b},12px)" aria-label="${a} filas de ${b} puntos">${'<i></i>'.repeat(a*b)}</div>`;
+function feedback(kind,title,lines,extra=''){
+  const f=$('fb');f.className=kind;f.innerHTML=`<h3>${title}</h3>${lines.map(l=>`<p>${l}</p>`).join('')}${extra}`;
+  speak(title+'. '+lines.join(' '));
+}
+
+/* ================= FLUJO DEL JUEGO ================= */
+function startGame(){
+  initAudio();
+  stage=startStage;first=0;asked=0;score=0;review=[];playing=true;
+  show('game');
+  if(ok3d){wiz.position.x=stage*SX;camX=wiz.position.x+3;buildMonster(stage)}
+  enterStage();
+  musicStart();
+}
+function enterStage(){
+  const s=STAGES[stage];
+  hp=s.hp;
+  $('sname').textContent=`Etapa ${stage+1} de 4 · ${s.name}`;
+  $('mname').textContent=s.mon;
+  hpUI();
+  bannerShow(`Etapa ${stage+1}`,s.name);
+  const f=$('fb');f.className='';f.innerHTML=`<h3>¡Apareció el ${s.mon}!</h3><p>${s.d}</p>`;
+  speak(`Etapa ${stage+1}, ${s.name}. Apareció el ${s.mon}.`);
+  setTimeout(()=>{if(playing)newQ()},reduce?600:1800);
+}
+function hpUI(){const s=STAGES[stage];$('hpbar').style.width=(hp/s.hp*100)+'%';$('hptext').textContent=`Energía: ${hp} de ${s.hp}`}
+function bannerShow(a,b){$('bsmall').textContent=a;$('bbig').textContent=b;$('banner').classList.add('on');clearTimeout(bannerShow.t);bannerShow.t=setTimeout(()=>$('banner').classList.remove('on'),2200)}
+
+function newQ(){
+  q=makeQ(STAGES[stage].mode);
+  wrong=false;locked=false;busy=false;asked++;
+  $('q').textContent=q.text;
+  $('hint').hidden=true;
+  $('answers').innerHTML=q.opts.map((o,i)=>`<button class="ans" data-i="${i}"><small>${i+1}</small>${o.label}</button>`).join('');
+  const f=$('fb');f.className='';f.innerHTML=`<h3>${q.text}</h3><p>Elige la runa con la respuesta correcta.</p>`;
+  speak(q.say);
+  showRunes(q.opts);
+}
+$('answers').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)choose(+b.dataset.i)});
+addEventListener('keydown',e=>{if($('game').hidden)return;if(['1','2','3'].includes(e.key))choose(+e.key-1)});
+
+function choose(i){
+  if(busy||locked||!q)return;
+  const o=q.opts[i];if(!o||o.dead)return;
+  busy=true;S.cast();
+  castSpell(i,o.ok,()=>{
+    if(o.ok){
+      locked=true;hp--;score+=wrong?5:10;if(!wrong)first++;else review.push(q.good);
+      S.hit();hpUI();monsterHit();
+      feedback('ok',wrong?`¡Ahora sí! ${q.good}`:`¡Hechizo perfecto! ${q.good}`,[q.why],q.mode==='patron'?'':dotsHTML(q.a,q.b));
+      [...$('answers').children].forEach(b=>b.disabled=true);
+      setTimeout(()=>{if(!playing)return;hp<=0?defeat():newQ()},2600);
+    }else{
+      wrong=true;o.dead=true;busy=false;S.fizzle();
+      $('answers').children[i].disabled=true;runeDead(i);
+      feedback('no','El hechizo se apagó. Intenta otra runa.',q.bad(o));
+    }
+  });
+}
+function defeat(){
+  S.defeat();hideRunes();monsterDefeat();
+  feedback('ok',`¡Venciste al ${STAGES[stage].mon}!`,[stage<3?'Lumi sigue su camino a la próxima etapa.':'¡Recorriste todo el camino mágico!']);
+  $('answers').innerHTML='';$('q').textContent='';
+  setTimeout(()=>{
+    if(!playing)return;
+    if(stage>=3)return finish();
+    stage++;S.stage();
+    walkTo(stage*SX,()=>{buildMonster(stage);enterStage()});
+  },1600);
+}
+function finish(){
+  playing=false;musicStop();
+  const r=first/Math.max(1,asked),st=r>=.85?3:r>=.6?2:1;
+  $('etitle').textContent=st===3?'¡Eres un gran mago!':st===2?'¡Muy buena magia!':'¡Aventura completada!';
+  $('estars').innerHTML=[1,2,3].map(i=>`<span class="${i<=st?'':'off'}">★</span>`).join('');
+  $('etext').textContent=`Lanzaste ${asked} hechizos y ${first} salieron perfectos al primer intento. Puntos: ${score}.`;
+  $('erevw').innerHTML=review.length?`<p style="font-size:18px;margin-top:12px"><b>Hechizos para repasar:</b></p><ul id="erev">${[...new Set(review)].map(r=>`<li>${r}</li>`).join('')}</ul>`:'';
+  show('end');S.stage();speak($('etitle').textContent+' '+$('etext').textContent);
+}
+$('otra').onclick=startGame;
+const toMenu=()=>{playing=false;musicStop();try{speechSynthesis.cancel()}catch(e){}hideRunes();renderMenu();show('menu')};
+$('inicio').onclick=toMenu;$('salir').onclick=toMenu;
+$('pista').onclick=()=>{
+  const h=$('hint');if(!h.hidden||!q){h.hidden=true;return}
+  h.innerHTML=`<strong>Libro de hechizos: tabla del ${q.tab}</strong><ul>${Array.from({length:12},(_,i)=>`<li>${q.tab} × ${i+1} = ${q.tab*(i+1)}</li>`).join('')}</ul>`;
+  h.hidden=false;
+};
+
+/* ================= MUNDO 3D ================= */
+let renderer,scene,camera,ok3d=false,wiz,wandArm,wandTip,mon=null,runes=[],fx=[],tweens=[],fireflies,camX=3,walking=false,t=0,glowTex,starGeo;
+const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.6,metalness:.05,...o});
+const E=(c,i=.8)=>M(c,{emissive:c,emissiveIntensity:i});
+let seed=7;const srand=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const RCOL=['#ffd23f','#7cf5ff','#ff9fe6'];
+
+function makeGlow(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.6)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)}
+function makeStarGeo(r){const s=new THREE.Shape();for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;i?s.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):s.moveTo(Math.cos(a)*rr,Math.sin(a)*rr)}const g=new THREE.ExtrudeGeometry(s,{depth:r*.3,bevelEnabled:true,bevelSize:r*.06,bevelThickness:r*.06,bevelSegments:1});g.center();return g}
+function glowSprite(color,size){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));s.scale.set(size,size,1);return s}
+
+function init3d(){
+  if(!window.THREE){$('nogl').hidden=false;return}
+  try{renderer=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true})}catch(e){$('nogl').hidden=false;return}
+  ok3d=true;
+  renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  scene=new THREE.Scene();scene.background=new THREE.Color(STAGES[0].sky);scene.fog=new THREE.Fog(STAGES[0].sky,16,40);
+  camera=new THREE.PerspectiveCamera(42,800/440,.1,120);
+  glowTex=makeGlow();starGeo=makeStarGeo(.3);
+  scene.add(new THREE.HemisphereLight('#c9c2ff','#2a2040',.7));
+  scene.add(new THREE.AmbientLight('#ffffff',.18));
+  const moon=new THREE.DirectionalLight('#fff1d6',.85);moon.position.set(5,12,8);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);
+  Object.assign(moon.shadow.camera,{left:-14,right:14,top:10,bottom:-4});scene.add(moon);scene.add(moon.target);scene.userData.moon=moon;
+  skyCols=STAGES.map(s=>new THREE.Color(s.sky));
+  buildWorld();buildWizard();
+  // luciérnagas mágicas
+  const n=260,pos=new Float32Array(n*3);
+  for(let i=0;i<n;i++){pos[i*3]=-12+srand()*(SX*4+10);pos[i*3+1]=.4+srand()*7;pos[i*3+2]=-6+srand()*7}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  fireflies=new THREE.Points(g,new THREE.PointsMaterial({map:glowTex,color:'#fff3a0',size:.35,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(fireflies);
+  // luna
+  const mn=new THREE.Mesh(new THREE.SphereGeometry(2,32,24),E('#fff6d8',.9));mn.position.set(10,11,-25);scene.add(mn);scene.userData.moonMesh=mn;
+  const mg=glowSprite('#fff2c0',9);mn.add(mg);
+  $('cv').addEventListener('pointerdown',e=>{
+    const r=$('cv').getBoundingClientRect(),v=new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
+    const ray=new THREE.Raycaster();ray.setFromCamera(v,camera);
+    const hits=ray.intersectObjects(runes.map(r=>r.hit));
+    if(hits.length)choose(hits[0].object.userData.i);
+  });
+  addEventListener('resize',resize);resize();
+}
+function resize(){if(!ok3d)return;const c=$('cv'),w=c.clientWidth||800,h=Math.round(w*440/800);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+
+function buildWorld(){
+  STAGES.forEach((s,i)=>{
+    const sx=i*SX,cx=sx+5;
+    const gr=new THREE.Mesh(new THREE.BoxGeometry(SX,1,14),M(s.ground));gr.position.set(cx,-.5,-3);gr.receiveShadow=true;scene.add(gr);
+    const pa=new THREE.Mesh(new THREE.BoxGeometry(SX,.04,2.2),M(s.path,{roughness:.9}));pa.position.set(cx,.02,.3);pa.receiveShadow=true;scene.add(pa);
+    for(let k=0;k<26;k++){
+      const x=sx-10+srand()*SX,z=-2.2-srand()*8;
+      if(i===0){ // bosque
+        const tr=new THREE.Group();const h=1.6+srand()*1.6;
+        const tk=new THREE.Mesh(new THREE.CylinderGeometry(.14,.2,h*.5,8),M('#5a3a22'));tk.position.y=h*.25;tr.add(tk);
+        for(let j=0;j<3;j++){const cn=new THREE.Mesh(new THREE.ConeGeometry(.9-j*.22,h*.55,10),M(['#1f6b45','#2a7d50','#35905c'][j]));cn.position.y=h*.45+j*h*.25;cn.castShadow=true;tr.add(cn)}
+        tr.position.set(x,0,z);scene.add(tr);
+        if(k%3===0){const mu=new THREE.Group();const st=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,.25,8),M('#f3ead8'));st.position.y=.12;mu.add(st);
+          const cap=new THREE.Mesh(new THREE.SphereGeometry(.2,12,8,0,Math.PI*2,0,Math.PI/2),E('#ff4fa3',.6));cap.position.y=.24;mu.add(cap);mu.position.set(sx-8+srand()*SX,0,1.6+srand()*1.2);scene.add(mu)}
+      }else if(i===1){ // cueva
+        const c=new THREE.Mesh(new THREE.OctahedronGeometry(.4+srand()*.6,0),E(pick(['#45e0ff','#8a7dff','#4fffc0']),.55));
+        c.scale.y=1.8+srand()*1.4;c.position.set(x,.5,z);c.rotation.z=(srand()-.5)*.5;c.castShadow=true;scene.add(c);
+        if(k%2===0){const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.4+srand()*.5,0),M('#59607a'));r.position.set(x+1,.2,z+1);scene.add(r)}
+        if(k%4===0){const st=new THREE.Mesh(new THREE.ConeGeometry(.35,2+srand()*2,8),M('#4a4f63'));st.rotation.x=Math.PI;st.position.set(x,7.5,z);scene.add(st)}
+      }else if(i===2){ // torre
+        if(k%2===0){const pl=new THREE.Mesh(new THREE.CylinderGeometry(.35,.4,2+srand()*2.5,10),M('#6d5e86'));pl.position.set(x,1.2,z);pl.castShadow=true;scene.add(pl)}
+        else{const ring=new THREE.Mesh(new THREE.TorusGeometry(.4+srand()*.3,.05,8,32),E('#c48bff',.9));ring.position.set(x,2+srand()*3,z);ring.userData.spin=.5+srand();scene.add(ring);fx.push({deco:ring})}
+      }else{ // nubes
+        const cl=new THREE.Group();for(let j=0;j<4;j++){const sp=new THREE.Mesh(new THREE.SphereGeometry(.5+srand()*.5,14,10),M('#ffffff',{roughness:.95}));sp.position.set(j*.6-.9,srand()*.3,srand()*.3);cl.add(sp)}
+        cl.position.set(x,.3+srand()*.4,z);scene.add(cl);
+      }
+    }
+    if(i===2){const tw=new THREE.Group();const body=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.9,11,16),M('#5a4a78'));body.position.y=5.5;tw.add(body);
+      const roof=new THREE.Mesh(new THREE.ConeGeometry(2.2,3,16),M('#7b4dff'));roof.position.y=12.5;tw.add(roof);
+      for(let w=0;w<4;w++){const win=new THREE.Mesh(new THREE.PlaneGeometry(.5,.8),E('#ffd76a',1));win.position.set(0,3+w*2.2,1.9-w*.05);tw.add(win)}
+      tw.position.set(sx+9,0,-10);scene.add(tw)}
+    if(i===3){for(const[dx,h]of[[4,6],[8,8.5],[12,6]]){const tw=new THREE.Group();const b=new THREE.Mesh(new THREE.CylinderGeometry(1,1.1,h,14),M('#f4eaff'));b.position.y=h/2;tw.add(b);
+      const rf=new THREE.Mesh(new THREE.ConeGeometry(1.4,2.2,14),M('#ff8fd0'));rf.position.y=h+1.1;tw.add(rf);
+      const fl=new THREE.Mesh(new THREE.BoxGeometry(.6,.35,.04),E('#ffd23f',.6));fl.position.set(.3,h+2.6,0);tw.add(fl);
+      tw.position.set(sx+dx,0,-11);scene.add(tw)}}
+  });
+}
+
+function buildWizard(){
+  wiz=new THREE.Group();
+  const robe=new THREE.Mesh(new THREE.ConeGeometry(.62,1.45,24),M('#5b3bd6',{roughness:.5}));robe.position.y=.72;robe.castShadow=true;wiz.add(robe);
+  for(let i=0;i<5;i++){const s=new THREE.Mesh(starGeo,E('#ffd23f',.7));s.scale.setScalar(.35);const a=i*1.25;s.position.set(Math.sin(a)*.42,.4+i*.15,Math.cos(a)*.42);s.lookAt(s.position.clone().multiplyScalar(3));robe.add(s);s.position.y-=.72}
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.34,24,18),M('#ffd5b0'));head.position.y=1.62;head.castShadow=true;wiz.add(head);
+  for(const ex of[-.12,.12]){const e=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),M('#1a1236'));e.position.set(ex,1.66,.3);wiz.add(e)}
+  const cheek=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),M('#ff9db0'));cheek.position.set(.2,1.56,.26);wiz.add(cheek);const ck2=cheek.clone();ck2.position.x=-.2;wiz.add(ck2);
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(.36,20,14,0,Math.PI*2,0,Math.PI*.45),M('#ff8a3d'));hair.position.y=1.66;hair.rotation.x=-.3;wiz.add(hair);
+  const brim=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,.06,28),M('#2e1f7a'));brim.position.y=1.88;wiz.add(brim);
+  const hat=new THREE.Mesh(new THREE.ConeGeometry(.42,1.1,24),M('#2e1f7a'));hat.position.set(0,2.42,-.05);hat.rotation.z=.18;hat.castShadow=true;wiz.add(hat);
+  const hs=new THREE.Mesh(starGeo,E('#ffd23f',.9));hs.scale.setScalar(.6);hs.position.set(.1,2.4,.4);wiz.add(hs);
+  const band=new THREE.Mesh(new THREE.TorusGeometry(.4,.05,8,28),M('#ffcf4a'));band.rotation.x=Math.PI/2;band.position.y=1.95;wiz.add(band);
+  // brazo con varita
+  wandArm=new THREE.Group();wandArm.position.set(.42,1.18,.1);
+  const arm=new THREE.Mesh(new THREE.CylinderGeometry(.09,.1,.55,10),M('#5b3bd6'));arm.rotation.z=-1.1;arm.position.set(.22,.1,0);wandArm.add(arm);
+  const hand=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),M('#ffd5b0'));hand.position.set(.46,.22,0);wandArm.add(hand);
+  const wand=new THREE.Mesh(new THREE.CylinderGeometry(.03,.04,.8,8),M('#7a4a28'));wand.position.set(.6,.55,0);wand.rotation.z=-.4;wandArm.add(wand);
+  wandTip=new THREE.Mesh(new THREE.SphereGeometry(.08,12,10),E('#fff3a0',1.2));wandTip.position.set(.76,.92,0);wandArm.add(wandTip);
+  const tg=glowSprite('#fff3a0',.7);wandTip.add(tg);
+  wiz.add(wandArm);
+  wiz.rotation.y=.5;
+  scene.add(wiz);
+}
+
+function buildMonster(i){
+  if(!ok3d)return;
+  if(mon){scene.remove(mon.g);mon=null}
+  const s=STAGES[i],g=new THREE.Group(),body=new THREE.Group();g.add(body);
+  let mat,scale=1;
+  if(s.kind==='slime'){mat=M('#7bd96a',{roughness:.25,transparent:true,opacity:.92,emissive:'#2a5a20',emissiveIntensity:.3});
+    const b=new THREE.Mesh(new THREE.SphereGeometry(.9,32,24),mat);b.scale.y=.8;b.position.y=.72;b.castShadow=true;body.add(b);
+    for(const[dx,dz]of[[.5,.4],[-.4,.5]]){const d=new THREE.Mesh(new THREE.SphereGeometry(.18,12,10),mat);d.position.set(dx,.12,dz);body.add(d)}}
+  else if(s.kind==='golem'){mat=M('#6fd3ff',{roughness:.2,metalness:.2,emissive:'#1a5a7a',emissiveIntensity:.4,flatShading:true});
+    const b=new THREE.Mesh(new THREE.DodecahedronGeometry(.95,0),mat);b.position.y=1;b.castShadow=true;body.add(b);
+    for(let k=0;k<5;k++){const c=new THREE.Mesh(new THREE.OctahedronGeometry(.25,0),E('#b9f3ff',.6));c.scale.y=2;c.position.set(Math.cos(k*1.3)*.5,1.8,Math.sin(k*1.3)*.4-.1);c.rotation.z=(k-2)*.25;body.add(c)}
+    for(const dz of[-.45,.45]){const a=new THREE.Mesh(new THREE.BoxGeometry(.35,.7,.35),mat);a.position.set(-.2,.7,dz*2.1);body.add(a)}}
+  else if(s.kind==='owl'){mat=M('#7a5aa8',{roughness:.6,emissive:'#2a1450',emissiveIntensity:.3});
+    const b=new THREE.Mesh(new THREE.SphereGeometry(.85,28,20),mat);b.scale.set(1,1.15,1);b.position.y=1.5;b.castShadow=true;body.add(b);
+    for(const dz of[-.4,.4]){const ear=new THREE.Mesh(new THREE.ConeGeometry(.2,.5,8),mat);ear.position.set(0,2.45,dz);body.add(ear);
+      const w=new THREE.Mesh(new THREE.SphereGeometry(.5,16,12),M('#5d4389'));w.scale.set(.4,1,1);w.position.set(.1,1.4,dz*2.3);body.add(w);w.userData.wing=dz}
+    const bk=new THREE.Mesh(new THREE.ConeGeometry(.12,.3,8),M('#ffb000'));bk.rotation.z=Math.PI/2;bk.position.set(-.85,1.45,0);body.add(bk);
+    g.userData.fly=true}
+  else{mat=M('#ff8ec9',{roughness:.45,emissive:'#5a1840',emissiveIntensity:.25});scale=1.45;
+    const b=new THREE.Mesh(new THREE.SphereGeometry(.85,28,20),mat);b.scale.set(1.2,.9,.95);b.position.y=.95;b.castShadow=true;body.add(b);
+    const hd=new THREE.Mesh(new THREE.SphereGeometry(.55,24,18),mat);hd.position.set(-.85,1.6,0);body.add(hd);
+    const sn=new THREE.Mesh(new THREE.SphereGeometry(.32,16,12),M('#ffc0e2'));sn.scale.set(1.3,.8,1);sn.position.set(-1.3,1.45,0);body.add(sn);
+    for(const dz of[-.25,.25]){const h=new THREE.Mesh(new THREE.ConeGeometry(.1,.4,8),M('#fff2b0'));h.position.set(-.75,2.15,dz);h.rotation.z=.4;body.add(h);
+      const w=new THREE.Mesh(new THREE.ConeGeometry(.6,1,3),M('#c45aa0'));w.position.set(.2,1.7,dz*3.5);w.rotation.x=dz>0?-1:1;body.add(w);w.userData.wing=dz}
+    const tail=new THREE.Mesh(new THREE.ConeGeometry(.25,1.1,10),mat);tail.rotation.z=-1.9;tail.position.set(1.3,.6,0);body.add(tail);
+    g.userData.sleepy=true}
+  // ojos (miran hacia el mago)
+  const eyeY={slime:.95,golem:1.15,owl:1.7,dragon:1.75}[s.kind],eyeX={slime:-.72,golem:-.8,owl:-.72,dragon:-1.18}[s.kind];
+  for(const dz of[-.22,.22]){const e=new THREE.Mesh(new THREE.SphereGeometry(s.kind==='owl'?.2:.15,14,10),M('#ffffff'));e.position.set(eyeX,eyeY,dz);body.add(e);
+    const p=new THREE.Mesh(new THREE.SphereGeometry(s.kind==='owl'?.1:.075,10,8),M('#1a1236'));p.position.set(eyeX-.12,eyeY,dz);body.add(p)}
+  g.position.set(i*SX+7.2,0,0);g.scale.setScalar(.001);
+  scene.add(g);
+  mon={g,body,mat,base:scale,knock:0,flash:0,emi:mat.emissiveIntensity,emiC:mat.emissive.clone(),alive:true};
+  tween(.8,k=>g.scale.setScalar(scale*easeBack(k)));
+  // destello de aparición
+  for(let k=0;k<10;k++)spark(g.position.x,1.2,0,s.c,1.2);
+}
+
+/* runas */
+function runeTex(label,color,dead){
+  const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+  const g=x.createRadialGradient(128,128,40,128,128,128);g.addColorStop(0,dead?'rgba(150,140,170,.9)':color);g.addColorStop(.62,dead?'rgba(110,100,130,.75)':color);g.addColorStop(1,'rgba(0,0,0,0)');
+  x.fillStyle=g;x.beginPath();x.arc(128,128,128,0,7);x.fill();
+  x.fillStyle=dead?'#d9d4e4':'#1a1236';x.beginPath();x.arc(128,128,86,0,7);x.fill();
+  x.fillStyle=dead?'#8a8499':'#ffffff';x.font=`800 ${label.length>3?62:84}px "Baloo 2", "Arial Black", sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(label,128,136);
+  return new THREE.CanvasTexture(c);
+}
+function runePos(i){const sx=stage*SX;return new THREE.Vector3(sx+1.7+i*1.9,[3.1,3.7,3.1][i],.6)}
+function showRunes(opts){
+  if(!ok3d)return;hideRunes();
+  opts.forEach((o,i)=>{
+    const g=new THREE.Group();const p=runePos(i);g.position.copy(p);
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:runeTex(o.label,RCOL[i]),transparent:true,depthWrite:false}));sp.scale.set(1.55,1.55,1);g.add(sp);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.85,.045,8,48),E(RCOL[i],1));g.add(ring);
+    const ring2=new THREE.Mesh(new THREE.TorusGeometry(.95,.025,6,48),E(RCOL[i],.8));ring2.rotation.x=1.2;g.add(ring2);
+    const hit=new THREE.Mesh(new THREE.SphereGeometry(.9,10,8),new THREE.MeshBasicMaterial({visible:false}));hit.userData.i=i;g.add(hit);
+    g.scale.setScalar(.001);scene.add(g);
+    runes.push({g,sp,ring,ring2,hit,i,base:p.y,dead:false});
+    tween(.5,k=>g.scale.setScalar(easeBack(k)),null,i*.12);
+  });
+}
+function runeDead(i){const r=runes[i];if(!r)return;r.dead=true;r.sp.material.map.dispose();r.sp.material.map=runeTex(q.opts[i].label,'',true);r.ring.material.color.set('#777');r.ring.material.emissive.set('#222');r.ring2.visible=false;
+  for(let k=0;k<12;k++)smoke(r.g.position.x,r.g.position.y,r.g.position.z)}
+function hideRunes(){for(const r of runes){scene&&scene.remove(r.g);r.sp.material.map.dispose()}runes=[]}
+
+/* efectos */
+function spark(x,y,z,color,spd=1){const s=glowSprite(color,.45);s.position.set(x,y,z);scene.add(s);fx.push({s,vx:(Math.random()-.5)*5*spd,vy:(Math.random()*4+1)*spd,vz:(Math.random()-.5)*3,life:1,max:1,grav:5})}
+function starBurst(x,y,z){for(let k=0;k<(reduce?6:18);k++){const m=new THREE.Mesh(starGeo,E(pick(['#ffd23f','#ff9fe6','#7cf5ff']),1));m.position.set(x,y,z);scene.add(m);const a=Math.random()*Math.PI*2;fx.push({s:m,mesh:true,vx:Math.cos(a)*4,vy:Math.sin(a)*4+3,vz:(Math.random()-.5)*3,life:1.3,max:1.3,grav:7})}}
+function smoke(x,y,z){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:'#9a94b0',transparent:true,opacity:.7,depthWrite:false}));s.scale.set(.6,.6,1);s.position.set(x+(Math.random()-.5)*.6,y,z);scene.add(s);fx.push({s,vx:(Math.random()-.5)*.8,vy:1+Math.random(),vz:0,life:1,max:1,grav:-.5,grow:1})}
+
+function castSpell(i,good,cb){
+  if(!ok3d){setTimeout(cb,250);return}
+  // gesto de la varita
+  tween(.25,k=>{wandArm.rotation.z=k*.9},()=>tween(.35,k=>{wandArm.rotation.z=.9*(1-k)}));
+  const from=new THREE.Vector3();wandTip.getWorldPosition(from);
+  const rp=runePos(i),to=good?new THREE.Vector3(mon.g.position.x-.2,1.3*mon.base,0):rp.clone();
+  const orb=glowSprite(RCOL[i],1.1),core=new THREE.Mesh(new THREE.SphereGeometry(.14,12,10),E('#ffffff',1.5));orb.add(core);scene.add(orb);
+  const via=good?rp.clone():null;
+  // trayecto: varita -> runa -> (criatura)
+  const leg=(a,b,d,done)=>tween(d,k=>{const p=a.clone().lerp(b,k);p.y+=Math.sin(k*Math.PI)*.8;orb.position.copy(p);if(Math.random()<.7)spark(p.x,p.y,p.z,RCOL[i],.3)},done);
+  leg(from,rp,.4,()=>{
+    if(!good){scene.remove(orb);cb();return}
+    runes[i]&&tween(.3,k=>runes[i].g.scale.setScalar(1+Math.sin(k*Math.PI)*.4));
+    leg(via,to,.45,()=>{scene.remove(orb);starBurst(to.x,to.y,to.z);cb()});
+  });
+}
+function monsterHit(){if(!mon)return;mon.knock=.7;mon.flash=1}
+function monsterDefeat(){
+  if(!mon)return;const m=mon;m.alive=false;
+  tween(.9,k=>{m.g.scale.setScalar(m.base*(1-k));m.g.rotation.y=k*Math.PI*3;m.g.position.y=k*1.5},()=>{scene.remove(m.g);if(mon===m)mon=null});
+  for(let k=0;k<30;k++)spark(m.g.position.x,1.3,0,STAGES[stage].c,1.6);
+  starBurst(m.g.position.x,1.5,0);
+}
+function walkTo(x,done){
+  if(!ok3d){setTimeout(done,600);return}
+  walking=true;const x0=wiz.position.x,d=reduce?1.5:4.5;let lastStep=0;
+  tween(d,k=>{const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;wiz.position.x=x0+(x-x0)*e;if(t-lastStep>.35){lastStep=t;S.step()}},()=>{walking=false;done()});
+}
+
+/* animación */
+const easeBack=k=>{const c=1.70158;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2)};
+function tween(d,up,done,delay=0){tweens.push({d,t:-delay,up,done})}
+let skyCols=[];
+function render(dt){
+  if(!ok3d)return;
+  for(const tw of[...tweens]){tw.t+=dt;if(tw.t<0)continue;const k=Math.min(1,tw.t/tw.d);tw.up(k);if(k>=1){tweens.splice(tweens.indexOf(tw),1);tw.done&&tw.done()}}
+  // mago
+  const bob=walking?Math.abs(Math.sin(t*9))*.18:Math.sin(t*2)*.05;
+  wiz.position.y=bob;wiz.rotation.z=walking?Math.sin(t*9)*.06:0;
+  wiz.rotation.y+=((walking?1.4:.5)-wiz.rotation.y)*.1;
+  // cámara
+  camX+=(wiz.position.x+3.2-camX)*Math.min(1,dt*3);
+  camera.position.set(camX,3.4,11.5);camera.lookAt(camX,1.9,0);
+  const moon=scene.userData.moon;moon.position.set(camX+5,12,8);moon.target.position.set(camX,0,0);
+  scene.userData.moonMesh.position.x=camX+10;
+  // cielo según etapa
+  const f=Math.max(0,Math.min(3,(camX-3)/SX)),i0=Math.floor(f),i1=Math.min(3,i0+1),c=skyCols[i0].clone().lerp(skyCols[i1],f-i0);
+  scene.background.copy(c);scene.fog.color.copy(c);
+  // criatura
+  if(mon&&mon.alive){
+    mon.knock*=Math.pow(.05,dt);mon.flash=Math.max(0,mon.flash-dt*2.5);
+    mon.g.position.x=stage*SX+7.2+mon.knock;
+    mon.g.position.y=mon.g.userData.fly?.4+Math.sin(t*2.4)*.25:Math.abs(Math.sin(t*2.2))*.12;
+    mon.body.scale.set(1+Math.sin(t*4)*.03,1-Math.sin(t*4)*.03,1);
+    mon.mat.emissive.copy(mon.emiC).lerp(new THREE.Color('#ffffff'),mon.flash);mon.mat.emissiveIntensity=mon.emi+mon.flash*.8;
+    mon.body.children.forEach(ch=>{if(ch.userData.wing!==undefined)ch.rotation.x=(ch.userData.wing>0?-1:1)*(1+Math.sin(t*8)*.35)});
+  }
+  // runas
+  for(const r of runes){if(!reduce){r.ring.rotation.z+=dt*1.2;r.ring2.rotation.y+=dt*1.8;r.g.position.y=r.base+Math.sin(t*2+r.i)*.12}}
+  // partículas
+  for(const p of fx){
+    if(p.deco){p.deco.rotation.y+=dt*p.deco.userData.spin;continue}
+    p.vy-=p.grav*dt;p.s.position.x+=p.vx*dt;p.s.position.y+=p.vy*dt;p.s.position.z+=p.vz*dt;p.life-=dt;
+    if(p.mesh){p.s.rotation.y+=dt*6;p.s.scale.setScalar(Math.max(.01,p.life/p.max))}
+    else{p.s.material.opacity=Math.max(0,p.life/p.max);if(p.grow){const s=.6+(1-p.life)*1.2;p.s.scale.set(s,s,1)}}
+    if(p.life<=0){scene.remove(p.s);if(!p.mesh)p.s.material.dispose()}
+  }
+  fx=fx.filter(p=>p.deco||p.life>0);
+  if(!reduce){fireflies.rotation.y=0;fireflies.position.y=Math.sin(t*.8)*.15;fireflies.material.opacity=.7+Math.sin(t*3)*.3}
+  renderer.render(scene,camera);
+}
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;if(!$('game').hidden)render(dt);requestAnimationFrame(loop)}
+
+const boot=d=>{
+  if(Array.isArray(d.tables))tables=d.tables;
+  if(typeof d.music==='boolean')music=d.music;if(typeof d.sfx==='boolean')sfx=d.sfx;if(typeof d.voice==='boolean')voice=d.voice;
+  if(typeof d.startStage==='number')startStage=d.startStage;
+  renderMenu();init3d();
+  requestAnimationFrame(loop);
+};
+window.claude?.hot?.snapshot(()=>({tables,music,sfx,voice,startStage}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
